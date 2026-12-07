@@ -38,7 +38,7 @@ try
     }
 
     app.UseCors(x => x
-       .WithOrigins("http://localhost:4200", "https://localhost:4200", "https://jolly-meadow-0b7315610.4.azurestaticapps.net")
+       .WithOrigins("http://localhost:4200", "https://localhost:4200", "https://jolly-meadow-0b7315610.4.azurestaticapps.net", "https://elorienne-bridal.com", "https://www.elorienne-bridal.com")
        .AllowAnyHeader()
        .AllowAnyMethod()
        .AllowCredentials());
