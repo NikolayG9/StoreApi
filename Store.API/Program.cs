@@ -1,11 +1,13 @@
+using Microsoft.AspNetCore.RateLimiting;
+using Serilog;
 using Store.API.Extensions;
 using Store.API.Middlewares;
 using Store.Application.Extensions;
 using Store.Application.Options;
 using Store.Domain.Entities;
 using Store.Infrastructure.Extensions;
-using Serilog;
 using Store.Infrastructure.Seeders;
+using System.Threading.RateLimiting;
 
 try
 {
@@ -16,9 +18,19 @@ try
     builder.Services.AddInfrastructure(builder.Configuration);
     builder.Services.Configure<GmailOptions>(builder.Configuration.GetSection(GmailOptions.GmailOptionsKey));
     builder.Services.Configure<BlobStorageOptions>(builder.Configuration.GetSection(BlobStorageOptions.BlobStorageOptionsKey));
+    builder.Services.AddRateLimiter(options =>
+    {
+        options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+        options.AddFixedWindowLimiter("auth-and-api", limiter =>
+        {
+            limiter.PermitLimit = 30;
+            limiter.Window = TimeSpan.FromMinutes(1);
+            limiter.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+            limiter.QueueLimit = 0;
+        });
+    });
 
     var app = builder.Build();
-
 
     var scope = app.Services.CreateScope();
     var seeder = scope.ServiceProvider.GetRequiredService<IStoreSeeder>();
@@ -38,19 +50,21 @@ try
     }
 
     app.UseCors(x => x
-       .WithOrigins("https://jolly-meadow-0b7315610.4.azurestaticapps.net", "https://elorienne-bridal.com", "https://www.elorienne-bridal.com")
+       .WithOrigins("https://elorienne-bridal.com", "https://www.elorienne-bridal.com")
        .AllowAnyHeader()
        .AllowAnyMethod()
        .AllowCredentials());
-
 
     app.UseHttpsRedirection();
 
     app.UseAuthorization();
 
-    app.MapGroup("api/identity").MapIdentityApi<User>();
+    app.MapGroup("api/identity")
+        .MapIdentityApi<User>()
+        .RequireRateLimiting("auth-and-api");
 
-    app.MapControllers();
+    app.MapControllers()
+        .RequireRateLimiting("auth-and-api");
 
     app.Run();
 }

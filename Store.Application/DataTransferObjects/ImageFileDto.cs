@@ -8,6 +8,7 @@ namespace Store.Application.DataTransferObjects
         public string? ImageUrl { get; set; }
         public bool IsMain { get; set; }
         public bool IsNew { get; set; }
+        public bool IsChanged { get; set; }
         public bool IsDeleted { get; set; }
         public IFormFile? File { get; set; }
     }

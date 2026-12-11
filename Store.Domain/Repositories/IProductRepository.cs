@@ -11,6 +11,7 @@ namespace Store.Domain.Repositories
         Task<Product> AddProductAsync(Product product, CancellationToken cancellationToken);
         Task AddProductImageAsync(Image image, CancellationToken cancellationToken);
         Task<Product> UpdateProductAsync(Product product, CancellationToken cancellationToken);
+        Task UpdateProductImageAsync(Image image, CancellationToken cancellationToken);
         Task DeleteAsync(Product product, CancellationToken cancellationToken);
         Task DeleteProductImageAsync(Image image, CancellationToken cancellationToken);
     }

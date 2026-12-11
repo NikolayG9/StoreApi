@@ -135,14 +135,16 @@ namespace Store.Application.Services
 
             var pdfData = await _pdfGeneratorService.GenerateOrderPdfFileAsync(order, cancellationToken);
 
-            var emailSubject = $"Order Confirmation – Elorienne Bridal";
+            var emailSubjectForClient = "Order Confirmation – Elorienne Bridal";
+            var emailSubjectForOwner = $"New Order From ${order.OrderInformation.FirstName} {order.OrderInformation.LastName} - {order.OrderDate}";
+
             var emailBody = EmailMessageConstants.OrderMessageBody
                .Replace("[Customer_Name]", $"{order?.OrderInformation?.FirstName} {order?.OrderInformation?.LastName}");
 
             _logger.LogInformation($"New Order - {emailBody}");
 
-            await _mailService.SendEmailAsync(order.OrderInformation.Email, emailSubject, emailBody, pdfData, cancellationToken);
-            await _mailService.SendEmailAsync("eloriennebridal.tech@gmail.com", emailSubject, emailBody, pdfData, cancellationToken);
+            await _mailService.SendEmailAsync(order.OrderInformation.Email, emailSubjectForClient, emailBody, pdfData, cancellationToken);
+            await _mailService.SendEmailAsync("eloriennebridal.tech@gmail.com", emailSubjectForOwner, emailBody, pdfData, cancellationToken);
 
             return _mapper.Map<OrderDto>(order);
         }
