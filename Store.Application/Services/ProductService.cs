@@ -162,6 +162,12 @@ namespace Store.Application.Services
 
                     await _repository.AddProductImageAsync(image, cancellationToken);
                 }
+                if (imageDto.IsChanged)
+                {
+                    var image = _mapper.Map<Image>(imageDto);
+                    image.ProductId = productId;
+                    await _repository.UpdateProductImageAsync(image, cancellationToken);
+                }
                 if (imageDto.IsDeleted)
                 {
                     if (!string.IsNullOrEmpty(imageDto.ImageUrl))

@@ -126,6 +126,12 @@ namespace Store.Infrastructure.Repositories
             return existingProduct;
         }
 
+        public async Task UpdateProductImageAsync(Image image, CancellationToken cancellationToken)
+        {
+            dbContext.Images.Update(image);
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+
         public async Task DeleteAsync(Product product, CancellationToken cancellationToken)
         {
             dbContext.Products.Remove(product);
