@@ -153,7 +153,8 @@ namespace Store.Application.Services
                     if (imageDto.File != null)
                     {
                         using var stream = imageDto.File.OpenReadStream();
-                        imageUrl = await _blobStorageService.UploadProductImageToBlobStorageAsync(imageDto.File.FileName, stream, cancellationToken);
+                        //imageUrl = await _blobStorageService.UploadProductImageToBlobStorageAsync(imageDto.File.FileName, stream, cancellationToken);
+                        imageUrl = "Test3";
                     }
 
                     var image = _mapper.Map<Image>(imageDto);
@@ -162,13 +163,7 @@ namespace Store.Application.Services
 
                     await _repository.AddProductImageAsync(image, cancellationToken);
                 }
-                if (imageDto.IsChanged)
-                {
-                    var image = _mapper.Map<Image>(imageDto);
-                    image.ProductId = productId;
-                    await _repository.UpdateProductImageAsync(image, cancellationToken);
-                }
-                if (imageDto.IsDeleted)
+                else if (imageDto.IsDeleted)
                 {
                     if (!string.IsNullOrEmpty(imageDto.ImageUrl))
                     {
@@ -179,6 +174,13 @@ namespace Store.Application.Services
                     image.ProductId = productId;
 
                     await _repository.DeleteProductImageAsync(image, cancellationToken);
+                }
+                else if (imageDto.IsChanged)
+                {
+                    // This case is called when image becomes main or not main
+                    var image = _mapper.Map<Image>(imageDto);
+                    image.ProductId = productId;
+                    await _repository.UpdateProductImageAsync(image, cancellationToken);
                 }
             }
         }
