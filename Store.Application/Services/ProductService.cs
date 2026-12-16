@@ -153,8 +153,7 @@ namespace Store.Application.Services
                     if (imageDto.File != null)
                     {
                         using var stream = imageDto.File.OpenReadStream();
-                        //imageUrl = await _blobStorageService.UploadProductImageToBlobStorageAsync(imageDto.File.FileName, stream, cancellationToken);
-                        imageUrl = "Test3";
+                        imageUrl = await _blobStorageService.UploadProductImageToBlobStorageAsync(imageDto.File.FileName, stream, cancellationToken);
                     }
 
                     var image = _mapper.Map<Image>(imageDto);
