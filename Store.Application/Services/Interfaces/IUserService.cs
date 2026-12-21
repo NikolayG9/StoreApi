@@ -11,5 +11,6 @@ namespace Store.Application.Services.Interfaces
         Task ForgotPasswordAsync(ForgotPasswordDto forgotPasswordDto, CancellationToken cancellationToken);
         Task ResetPasswordAsync(ResetPasswordDto resetPasswordDto, CancellationToken cancellationToken);
         Task LogOutAsync(CancellationToken cancellationToken);
+        Task DeleteUserAsync(string userId, CancellationToken cancellationToken);
     }
 }

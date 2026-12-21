@@ -2,6 +2,7 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Store.Application.DataTransferObjects;
 using Store.Application.Services.Interfaces;
@@ -132,6 +133,45 @@ namespace Store.Application.Services
         public async Task LogOutAsync(CancellationToken cancellationToken)
         {
             await signInManager.SignOutAsync();
+        }
+
+        public async Task DeleteUserAsync(string userId, CancellationToken cancellationToken)
+        {
+            logger.LogInformation("Delete User Process - {UserId}", userId);
+
+            var userToDelete = await userManager.FindByIdAsync(userId);
+            if (userToDelete is null)
+            {
+                logger.LogWarning("Delete User Process Failed - {UserId} not exists", userId);
+                return;
+            }
+
+            try
+            {
+                var result = await userManager.DeleteAsync(userToDelete);
+                if (result.Succeeded)
+                {
+                    logger.LogInformation("Success User Delete {UserId}", userId);
+                    return;
+                }
+
+                logger.LogWarning(
+                    "Failed User Delete {UserId}: {Errors}",
+                    userId,
+                    string.Join(", ", result.Errors.Select(e => $"{e.Code}: {e.Description}")));
+            }
+            catch (DbUpdateConcurrencyException ex)
+            {
+                var stillExists = await userManager.FindByIdAsync(userId);
+                if (stillExists is null)
+                {
+                    logger.LogInformation("User {UserId} was already deleted concurrently", userId);
+                    return;
+                }
+
+                logger.LogWarning(ex, "Concurrency conflict deleting user {UserId}", userId);
+                throw;
+            }
         }
     }
 }
