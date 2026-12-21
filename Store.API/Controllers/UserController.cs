@@ -95,5 +95,13 @@ namespace Store.API.Controllers
             var isAuthenticated = User?.Identity?.IsAuthenticated ?? false;
             return Ok(new {isAuthenticated});
         }
+
+        [HttpDelete("{userId}")]
+        [Authorize(Roles = UserRole.Admin)]
+        public async Task<IActionResult> DeleteUserAsync([FromRoute] string userId, CancellationToken cancellationToken)
+        {
+            await _userService.DeleteUserAsync(userId, cancellationToken);
+            return NoContent();
+        }
     }
 }
