@@ -46,5 +46,10 @@ namespace Store.Application.Services
 
             return _mapper.Map<UserMessageDto>(newUserMessage);
         }
+
+        public async Task DeleteUserMessageAsync(int userMessageId, CancellationToken cancellationToken)
+        {
+            await _userMessageRepository.DeleteUserMessageAsync(new UserMessage { Id = userMessageId}, cancellationToken);
+        }
     }
 }

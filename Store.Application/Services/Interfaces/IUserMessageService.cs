@@ -6,5 +6,6 @@ namespace Store.Application.Services.Interfaces
     {
         Task<List<UserMessageDto>> GetAllUserMessagesAsync(CancellationToken cancellationToken);
         Task<UserMessageDto> AddUserMessageAsync(UserMessageDto userMessageDto,  CancellationToken cancellationToken);
+        Task DeleteUserMessageAsync(int userMessageId, CancellationToken cancellationToken);
     }
 }

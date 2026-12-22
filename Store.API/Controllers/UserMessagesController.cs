@@ -31,5 +31,13 @@ namespace Store.API.Controllers
             var result = await _userMessageService.AddUserMessageAsync(userMessageDto, cancellationToken);
             return Ok(result);
         }
+
+        [HttpDelete("{userMessageId}")]
+        [Authorize(Roles = UserRole.Admin)]
+        public async Task<IActionResult> DeleteUserMessageAsync([FromRoute]int userMessageId, CancellationToken cancellationToken)
+        {
+            await _userMessageService.DeleteUserMessageAsync(userMessageId, cancellationToken);
+            return NoContent();
+        }
     }
 }
