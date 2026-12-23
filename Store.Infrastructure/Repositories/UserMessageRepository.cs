@@ -19,5 +19,11 @@ namespace Store.Infrastructure.Repositories
             await dbContext.SaveChangesAsync(cancellationToken);
             return message;
         }
+
+        public async Task DeleteUserMessageAsync(UserMessage message, CancellationToken cancellationToken)
+        {
+            dbContext.Remove(message);
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
     }
 }
